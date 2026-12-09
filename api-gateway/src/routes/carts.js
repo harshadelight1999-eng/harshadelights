@@ -10,33 +10,27 @@ function medusaUrl(path) {
   return `${process.env.MEDUSA_BACKEND_URL || 'http://localhost:9000'}${path}`
 }
 
-router.post('/create', rateLimitMiddleware.basicRateLimit(), [
-  body('region_id').optional().isString(),
-], validationMiddleware.validate, async (req, res) => {
+router.post('/create', rateLimitMiddleware.basicRateLimit(), [body('region_id').optional().isString().trim()], validationMiddleware.validate, async (req, res) => {
   try {
-    const response = await axios.post(medusaUrl('/store/carts'), { region_id: req.body.region_id }, { headers: req.headers.authorization ? { Authorization: req.headers.authorization } : {} })
+    const response = await axios.post(medusaUrl('/store/carts'), { region_id: req.body.region_id })
     res.status(201).json({ success: true, cart: response.data.cart })
   } catch (error) {
     res.status(502).json({ success: false, error: 'Unable to create the Medusa cart.' })
   }
 })
 
-router.post('/:cartId/line-items', rateLimitMiddleware.basicRateLimit(), [
-  body('variant_id').isString().notEmpty(),
-  body('quantity').isInt({ min: 1 }),
-], validationMiddleware.validate, async (req, res) => {
+router.post('/:cartId/line-items', rateLimitMiddleware.basicRateLimit(), [body('variant_id').isString().trim().notEmpty(), body('quantity').isInt({ min: 1 }).toInt()], validationMiddleware.validate, async (req, res) => {
   try {
-    const response = await axios.post(medusaUrl(`/store/carts/${encodeURIComponent(req.params.cartId}/line-items`), { variant_id: req.body.variant_id, quantity: Number(req.body.quantity) })
+    const response = await axios.post(medusaUrl(`/store/carts/${encodeURIComponent(req.params.cartId)}/line-items`), { variant_id: req.body.variant_id, quantity: req.body.quantity })
     res.json({ success: true, cart: response.data.cart })
   } catch (error) {
-    const status = error.response?.status >= 400 && error.response?.status < 500 ? 400 : 502
-    res.status(status).json({ success: false, error: 'Unable to update the Medusa cart.' })
+    res.status(error.response?.status >= 400 && error.response?.status < 500 ? 400 : 502).json({ success: false, error: 'Unable to update the Medusa cart.' })
   }
 })
 
-router.patch('/:cartId/line-items/:lineId', rateLimitMiddleware.basicRateLimit(), [body('quantity').isInt({ min: 1 })], validationMiddleware.validate, async (req, res) => {
+router.post('/:cartId/line-items/:lineId', rateLimitMiddleware.basicRateLimit(), [body('quantity').isInt({ min: 1 }).toInt()], validationMiddleware.validate, async (req, res) => {
   try {
-    const response = await axios.post(medusaUrl(`/store/carts/${encodeURIComponent(req.params.cartId)}/line-items/${encodeURIComponent(req.params.lineId)}`), { quantity: Number(req.body.quantity) })
+    const response = await axios.post(medusaUrl(`/store/carts/${encodeURIComponent(req.params.cartId)}/line-items/${encodeURIComponent(req.params.lineId)}`), { quantity: req.body.quantity })
     res.json({ success: true, cart: response.data.cart })
   } catch (error) {
     res.status(502).json({ success: false, error: 'Unable to update cart quantity.' })
