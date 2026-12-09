@@ -15,30 +15,38 @@ export class ProductConfectionery {
   @Column({ type: "varchar" })
   product_id: string;
 
-  // Confectionery-specific attributes
   @Column({ type: "varchar", nullable: true })
-  category_type: string; // 'sweets', 'namkeens', 'dry_fruits', 'bakery', 'raw_materials'
-
-  @Column({ type: "varchar", nullable: true })
-  subcategory: string; // 'chocolates', 'traditional_sweets', 'chips', 'nuts', etc.
-
-  @Column({ type: "text", nullable: true })
-  ingredients: string; // JSON string of ingredients
-
-  @Column({ type: "text", nullable: true })
-  nutritional_info: string; // JSON string of nutritional information
-
-  @Column({ type: "text", nullable: true })
-  allergen_info: string; // JSON string of allergen information
+  category_type: string;
 
   @Column({ type: "varchar", nullable: true })
-  shelf_life_days: string; // Number of days for shelf life
+  subcategory: string;
+
+  @Column({ type: "text", nullable: true })
+  ingredients: string;
+
+  @Column({ type: "text", nullable: true })
+  nutritional_info: string;
+
+  @Column({ type: "text", nullable: true })
+  allergen_info: string;
+
+  @Column({ type: "varchar", nullable: true })
+  shelf_life_days: string;
+
+  @Column({ type: "integer", nullable: true })
+  shelf_life_months: number;
 
   @Column({ type: "varchar", nullable: true })
   storage_instructions: string;
 
   @Column({ type: "varchar", nullable: true })
-  packaging_type: string; // 'box', 'bag', 'jar', 'loose', etc.
+  packaging_type: string;
+
+  @Column({ type: "varchar", nullable: true })
+  pack_size: string;
+
+  @Column({ type: "integer", nullable: true })
+  master_carton_qty: number;
 
   @Column({ type: "decimal", precision: 10, scale: 3, nullable: true })
   net_weight_grams: number;
@@ -51,6 +59,12 @@ export class ProductConfectionery {
 
   @Column({ type: "varchar", nullable: true })
   brand_name: string;
+
+  @Column({ type: "varchar", nullable: true })
+  supplier_brand: string;
+
+  @Column({ type: "varchar", nullable: true })
+  sourcing_type: "branded_resale" | "white_label" | "curated_hamper";
 
   @Column({ type: "varchar", nullable: true })
   manufacturer_name: string;
@@ -71,13 +85,16 @@ export class ProductConfectionery {
   is_sugar_free: boolean;
 
   @Column({ type: "varchar", nullable: true })
-  taste_profile: string; // 'sweet', 'salty', 'spicy', 'bitter', 'tangy'
+  taste_profile: string;
 
   @Column({ type: "varchar", nullable: true })
-  texture: string; // 'crunchy', 'soft', 'chewy', 'hard', 'creamy'
+  texture: string;
 
   @Column({ type: "integer", nullable: true })
   minimum_order_quantity: number;
+
+  @Column({ type: "integer", nullable: true })
+  moq: number;
 
   @Column({ type: "integer", nullable: true })
   maximum_order_quantity: number;
@@ -89,16 +106,19 @@ export class ProductConfectionery {
   requires_expiry_tracking: boolean;
 
   @Column({ type: "varchar", nullable: true })
-  hsn_code: string; // Harmonized System of Nomenclature for tax calculation
+  hsn_code: string;
 
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
-  gst_rate: number; // GST rate percentage
+  gst_rate: number;
+
+  @Column({ type: "text", nullable: true })
+  tier_pricing: string;
 
   @Column({ type: "text", nullable: true })
   special_handling_instructions: string;
 
   @Column({ type: "varchar", nullable: true })
-  temperature_requirements: string; // 'room_temperature', 'refrigerated', 'frozen'
+  temperature_requirements: string;
 
   @Column({ type: "text", nullable: true })
   marketing_description: string;
@@ -107,13 +127,13 @@ export class ProductConfectionery {
   serving_suggestions: string;
 
   @Column({ type: "varchar", nullable: true })
-  seasonal_availability: string; // 'year_round', 'winter', 'summer', 'festival_special'
+  seasonal_availability: string;
 
   @Column({ type: "text", nullable: true })
-  recipe_notes: string; // For internal use
+  recipe_notes: string;
 
   @Column({ type: "decimal", precision: 10, scale: 2, nullable: true })
-  cost_price: number; // Cost price for margin calculation
+  cost_price: number;
 
   @Column({ type: "varchar", nullable: true })
   supplier_code: string;
@@ -125,10 +145,10 @@ export class ProductConfectionery {
   preparation_time_hours: number;
 
   @Column({ type: "text", nullable: true })
-  quality_parameters: string; // JSON string of quality check parameters
+  quality_parameters: string;
 
   @Column({ type: "varchar", nullable: true })
-  certification: string; // 'iso', 'haccp', 'halal', 'kosher', etc.
+  certification: string;
 
   @Column({ type: "timestamp with time zone", default: () => "CURRENT_TIMESTAMP" })
   created_at: Date;
