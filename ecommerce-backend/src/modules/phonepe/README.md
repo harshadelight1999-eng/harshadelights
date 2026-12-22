@@ -31,7 +31,7 @@ PhonePe client credentials stay only in the `api-gateway` environment.
 In `ecommerce-backend/medusa-config.js`, inside `modules`:
 
 ```js
-{
+payment: {
   resolve: '@medusajs/payment',
   options: {
     providers: [
@@ -41,12 +41,20 @@ In `ecommerce-backend/medusa-config.js`, inside `modules`:
 }
 ```
 
-Medusa v2 provider loaders expect a default service export. Export a small
-`service.ts` that extends `AbstractPaymentProvider` from
-`@medusajs/framework/utils` and delegates each method to
-`PhonePeMedusaPaymentProvider`. Keep the same guards: only COMPLETED payments
-authorize or capture; refunds are created through the gateway so the one-open-
-refund rule and amount limits are enforced in one place.
+Files in this folder:
+
+- `adapter.ts` — gateway client and `PhonePeMedusaPaymentProvider` (no
+  `@medusajs` imports, so it type-checks on its own).
+- `service.ts` — `PhonePePaymentProviderService`, which extends
+  `AbstractPaymentProvider` from `@medusajs/framework/utils` and delegates each
+  method to `PhonePeMedusaPaymentProvider`. Only COMPLETED payments authorize or
+  capture; refunds go through the gateway so the one-open-refund rule and
+  amount limits are enforced in one place.
+- `index.ts` — default export `ModuleProvider(Modules.PAYMENT, { services: [
+  PhonePePaymentProviderService ] })` that the Medusa provider loader expects.
+
+Provider options (optional, override env): `gatewayUrl`, `gatewayApiKey`,
+`timeoutMs`, `paymentEnabled`.
 
 Cash on Delivery is a separate manual provider. Stripe and Razorpay mock
 methods are removed from the B2C storefront; do not re-add them to this

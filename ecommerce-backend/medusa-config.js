@@ -41,9 +41,6 @@ const DATABASE_URL = process.env.DATABASE_URL ||
 const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379/4";
 
 const plugins = [
-  `medusa-fulfillment-manual`,
-  `medusa-payment-manual`,
-
   // File service configuration
   {
     resolve: `@medusajs/file-local`,
@@ -69,14 +66,8 @@ const plugins = [
     },
   },
 
-  // Stripe payment provider (if configured)
-  ...(process.env.STRIPE_API_KEY ? [{
-    resolve: `medusa-payment-stripe`,
-    options: {
-      api_key: process.env.STRIPE_API_KEY,
-      webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
-    },
-  }] : []),
+  // Stripe was removed from the storefront; PhonePe is the only online
+  // provider (registered under modules.payment below).
 
   // Inventory management
   {
@@ -104,6 +95,19 @@ const plugins = [
 ];
 
 const modules = {
+  // Payment module with the PhonePe provider (provider talks to api-gateway only)
+  payment: {
+    resolve: "@medusajs/payment",
+    options: {
+      providers: [
+        {
+          resolve: "./src/modules/phonepe",
+          id: "phonepe",
+        },
+      ],
+    },
+  },
+
   // Inventory module
   inventoryService: {
     resolve: "@medusajs/inventory",
@@ -191,6 +195,11 @@ module.exports = {
 
   plugins,
   modules,
+
+  // Admin dashboard build (enabled unless explicitly disabled)
+  admin: {
+    disable: process.env.MEDUSA_ADMIN_DISABLE === "true",
+  },
 
   // Feature flags
   featureFlags: {
