@@ -23,7 +23,6 @@ import {
   CreditCard,
   BarChart3,
 } from 'lucide-react';
-import LuxuryLogo from '@harshadelights/shared-components/src/components/LuxuryLogo';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
@@ -44,7 +43,12 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center">
             <Link href="/dashboard" className="flex items-center space-x-3 hover:scale-105 transition-transform duration-300">
-              <LuxuryLogo size="md" variant="elegant" priority />
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-white"
+              >
+                HD
+              </span>
               <span className="text-xl font-bold bg-royal-gradient bg-clip-text text-transparent font-royal">
                 Harsha Delights B2B
               </span>

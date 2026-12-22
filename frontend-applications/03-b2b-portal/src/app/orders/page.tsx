@@ -135,6 +135,9 @@ export default async function OrdersPage({ searchParams }: PageProps) {
               <option value="delivered">Delivered</option>
               <option value="cancelled">Cancelled</option>
             </select>
+            <a href="/checkout/phonepe">
+              <Button variant="outline">Pay with PhonePe</Button>
+            </a>
             <Button>
               <Package className="mr-2 h-4 w-4" />
               Place New Order

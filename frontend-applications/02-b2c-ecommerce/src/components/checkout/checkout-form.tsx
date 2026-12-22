@@ -27,11 +27,17 @@ interface CheckoutFormProps {
 export default function CheckoutForm({ cart, onStepChange, currentStep }: CheckoutFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [shippingOptions, setShippingOptions] = useState<any[]>([])
-  const [paymentMethods] = useState([
-    { id: 'stripe', name: 'Credit Card', icon: CreditCardIcon },
-    { id: 'razorpay', name: 'Razorpay', icon: CreditCardIcon },
-    { id: 'cod', name: 'Cash on Delivery', icon: CheckCircleIcon }
-  ])
+  // PhonePe Standard Checkout replaces the old Stripe/Razorpay mocks.
+  // Cash on Delivery is shown only when NEXT_PUBLIC_COD_ENABLED=true.
+  const [paymentMethods] = useState(() => {
+    const methods = [
+      { id: 'phonepe', name: 'PhonePe (UPI, Cards, Netbanking)', icon: CreditCardIcon }
+    ]
+    if (process.env.NEXT_PUBLIC_COD_ENABLED === 'true') {
+      methods.push({ id: 'cod', name: 'Cash on Delivery', icon: CheckCircleIcon })
+    }
+    return methods
+  })
 
   const [formData, setFormData] = useState({
     email: '',
@@ -50,7 +56,7 @@ export default function CheckoutForm({ cart, onStepChange, currentStep }: Checko
     billingState: '',
     billingPostalCode: '',
     selectedShipping: '',
-    selectedPayment: 'stripe',
+    selectedPayment: 'phonepe',
     notes: ''
   })
 

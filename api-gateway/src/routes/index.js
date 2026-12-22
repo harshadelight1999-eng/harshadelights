@@ -14,6 +14,7 @@ const proxyRoutes = require('./proxy');
 const productsRoutes = require('./products');
 const categoriesRoutes = require('./categories');
 const whatsappRoutes = require('./whatsapp');
+const phonepeRoutes = require('./phonepe');
 
 // Import middleware
 const authMiddleware = require('../middleware/auth');
@@ -429,6 +430,9 @@ v1Router.use('/categories', categoriesRoutes);
 
 // WhatsApp order routes (public - for customer use)
 v1Router.use('/whatsapp', whatsappRoutes);
+
+// PhonePe Payment Gateway routes (create/status public, refunds admin-only, webhook verified)
+v1Router.use('/phonepe', phonepeRoutes);
 
 // Admin routes (protected)
 v1Router.use('/admin',
