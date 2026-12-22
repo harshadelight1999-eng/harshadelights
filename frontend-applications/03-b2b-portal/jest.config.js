@@ -8,6 +8,9 @@ const createJestConfig = nextJest({
 const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   moduleNameMapper: {
+    // Resolve the DOM testing library from this app's node_modules (it is not
+    // hoisted with @testing-library/react in the workspace).
+    '^@testing-library/dom$': '<rootDir>/node_modules/@testing-library/dom',
     '^@/components/(.*)$': '<rootDir>/src/components/$1',
     '^@/pages/(.*)$': '<rootDir>/src/pages/$1',
     '^@/lib/(.*)$': '<rootDir>/src/lib/$1',

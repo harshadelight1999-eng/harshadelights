@@ -3,6 +3,8 @@
  * Implements the Circuit Breaker pattern for service resilience
  */
 
+const { logger } = require('../utils/logger');
+
 class CircuitBreaker {
   constructor(options = {}) {
     this.failureThreshold = options.failureThreshold || 5;

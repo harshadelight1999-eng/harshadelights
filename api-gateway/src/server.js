@@ -351,6 +351,9 @@ class ApiGatewayServer {
       logger.info('🚨 Setting up error handling...');
       this.setupErrorHandling();
 
+      // Start PhonePe reconciliation (only when PhonePe is configured and enabled)
+      this.startPhonePeReconciliation();
+
       // Setup graceful shutdown
       logger.info('🔄 Setting up graceful shutdown...');
       this.setupGracefulShutdown();
@@ -488,6 +491,13 @@ class ApiGatewayServer {
     // Serve uploaded files
     this.app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+    // PhonePe webhook: mounted BEFORE the global /api rate limiter so callback
+    // bursts are never throttled. Basic/SHA256 verification fails closed inside
+    // the handler. The same handler is also reachable through routes/index.js
+    // for tests that mount the router directly.
+    const { createWebhookHandler } = require('./routes/phonepe');
+    this.app.post('/api/v1/phonepe/webhook', createWebhookHandler());
+
     // Apply appropriate rate limiting to different route groups
     this.app.use('/api/auth', this.rateLimiters.auth);
     this.app.use('/api/admin', this.rateLimiters.admin);
@@ -498,6 +508,27 @@ class ApiGatewayServer {
     this.app.use('/', routes);
 
     logger.info('✅ Enhanced routes setup complete');
+  }
+
+  startPhonePeReconciliation() {
+    try {
+      const { loadPhonePeConfig } = require('./services/phonepe/config');
+      const phonePeConfig = loadPhonePeConfig(process.env);
+      const configured = Boolean(phonePeConfig.clientId && phonePeConfig.clientSecret);
+      if (!phonePeConfig.enabled || !phonePeConfig.reconciliation.enabled || !configured) {
+        logger.info('PhonePe reconciliation not started (not configured or disabled)');
+        return;
+      }
+      const { startReconciliationJob } = require('./services/phonepe/reconciliation');
+      this.phonePeReconciliation = startReconciliationJob({
+        getService: () => require('./services/phonepe/factory').getPhonePeService(),
+        intervalMs: phonePeConfig.reconciliation.intervalMs,
+        logger
+      });
+      logger.info('PhonePe reconciliation job started', { intervalMs: phonePeConfig.reconciliation.intervalMs });
+    } catch (error) {
+      logger.warn('PhonePe reconciliation job not started', { message: error.message });
+    }
   }
 
   setupErrorHandling() {
@@ -592,6 +623,10 @@ class ApiGatewayServer {
       }, 30000); // 30 seconds
 
       try {
+        if (this.phonePeReconciliation) {
+          this.phonePeReconciliation.stop();
+        }
+
         // Stop accepting new connections
         if (this.server) {
           await new Promise((resolve) => {
