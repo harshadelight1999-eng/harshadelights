@@ -193,20 +193,19 @@ class HealthMonitor extends EventEmitter {
    * Execute individual health check with timeout
    */
   async executeHealthCheck(checkId, config) {
-    return new Promise(async (resolve, reject) => {
-      const timeout = setTimeout(() => {
-        reject(new Error(`Health check timeout: ${checkId}`));
-      }, config.timeout);
-
-      try {
-        const result = await config.check();
-        clearTimeout(timeout);
-        resolve(result);
-      } catch (error) {
-        clearTimeout(timeout);
-        reject(error);
-      }
-    });
+    let timeout;
+    try {
+      return await Promise.race([
+        config.check(),
+        new Promise((resolve, reject) => {
+          timeout = setTimeout(() => {
+            reject(new Error(`Health check timeout: ${checkId}`));
+          }, config.timeout);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   /**
