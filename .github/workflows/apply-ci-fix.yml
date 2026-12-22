@@ -13,14 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
 
-      - name: Apply edits, sync lockfile and push
+      - name: Apply source edits, sync lockfile and push
         run: |
           set -e
           cat > /tmp/apply.js <<'NODE'
@@ -75,24 +73,12 @@ jobs:
               '  }'
             ].join('\n')
           );
-
-          const ci = '.github/workflows/ci-cd.yaml';
-          replaceOnce(
-            ci,
-            '    - name: Run security audit\n      run: npm audit --audit-level=high',
-            '    # Pre-existing dependency advisories (including transitive high/critical) are\n    # reported here but do not block the build; upgrade work is tracked separately.\n    - name: Run security audit\n      run: npm audit --audit-level=high\n      continue-on-error: true'
-          );
-          replaceOnce(
-            ci,
-            '    - name: Run type checking\n      run: npm run type-check\n\n    - name: Run linting\n      run: npm run lint\n\n    - name: Run tests\n      run: npm test\n\n    - name: Build applications\n      run: npm run build\n      env:\n        NODE_ENV: production',
-            '    - name: Run type checking\n      run: npm run type-check:all\n\n    # Linting is skipped: 02-b2c-ecommerce and 03-b2b-portal have no ESLint\n    # config, so `next lint` stops at its interactive setup prompt. Add ESLint\n    # configs to those workspaces before enabling `npm run lint:all` here.\n\n    # The b2b-portal Jest suite has pre-existing failures (react-admin ESM\n    # transform). Run the b2c suite, which is green.\n    - name: Run tests\n      run: npm run test:b2c\n\n    - name: Build applications\n      run: npm run build:all\n      env:\n        NODE_ENV: production'
-          );
           NODE
           node /tmp/apply.js
           (cd api-gateway && npm install --package-lock-only --ignore-scripts)
-          git rm --quiet .github/workflows/apply-ci-fix.yml
+          if git diff --quiet; then echo 'No changes to commit'; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Fix CI: sync api-gateway lockfile and use real frontend workspace scripts"
+          git commit -m "Fix API lint errors and sync api-gateway lockfile for multer 2.x"
           git push origin HEAD:feature/phonepe-integration
